@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie Interne - R9</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Animated Banner */
+        .logo-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            overflow: hidden;
+            position: relative;
+        }
+        .logo-scroll {
+            display: flex;
+            animation: scroll 20s linear infinite;
+            width: max-content;
+        }
+        .logo-scroll img {
+            height: 40px;
+            margin: 0 60px;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Chat scrollbar */
+        #chat-window::-webkit-scrollbar { width: 4px; }
+        #chat-window::-webkit-scrollbar-track { background: transparent; }
+        #chat-window::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+        
+        /* Button Animations */
+        .btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .btn-animated:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+        .btn-animated:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        /* Nav Link Animation */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .nav-link:hover {
+            background: #334155;
+            transform: translateX(4px);
+        }
+        
+        /* Message Animation */
+        .message-bubble {
+            animation: messageIn 0.3s ease-out;
+        }
+        @keyframes messageIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        /* Live indicator pulse */
+        .live-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Send button animation */
+        .send-btn {
+            transition: all 0.2s ease;
+        }
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Input focus animation */
+        .chat-input {
+            transition: all 0.3s ease;
+        }
+        .chat-input:focus {
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: white;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+    <!-- Animated Logo Banner -->
+    <div class="logo-banner py-2">
+        <div class="logo-scroll">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+        </div>
+    </div>
+    
+    <div class="flex flex-1 overflow-hidden">
+        <aside class="w-72 bg-slate-900 text-white flex flex-col h-full">
+            <div class="p-6 font-bold text-xl tracking-tight border-b border-slate-800">R9 Workspace</div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a id="nav-dash" class="nav-link block p-3 rounded-xl text-sm font-medium text-slate-400">Dashboard</a>
+                <a href="messagerie.html" class="block p-3 bg-indigo-600 rounded-xl text-sm font-medium">Messagerie</a>
+            </nav>
+            <button onclick="localStorage.removeItem('session'); window.location.href='login.html'" class="btn-animated p-6 text-sm text-slate-500 hover:text-white border-t border-slate-800 text-left">
+                Log Out
+            </button>
+        </aside>
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white border-b p-6 flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-bold text-slate-900">Messagerie Interne</h1>
+                    <p id="user-role" class="text-sm text-slate-500">Loading...</p>
+                </div>
+                <div class="flex items-center gap-2 bg-green-50 px-4 py-2 rounded-2xl border border-green-200">
+                    <span class="live-pulse w-2 h-2 bg-green-500 rounded-full"></span>
+                    <span class="text-xs font-bold text-green-700">Real-time Chat</span>
+                </div>
+            </header>
+            <div id="chat-window" class="flex-1 overflow-y-auto p-8 space-y-4 bg-slate-50"></div>
+            <div class="p-6 bg-white border-t">
+                <div class="flex gap-3">
+                    <input type="text" id="msgInput" placeholder="Tapez votre message..." class="chat-input flex-1 bg-slate-100 p-4 rounded-2xl outline-none">
+                    <button onclick="sendMessage()" class="send-btn btn-animated bg-indigo-600 text-white px-6 py-4 rounded-2xl font-bold">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, push, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        
+        const firebaseConfig = {
+            apiKey: "AIzaSyDT-r-hmQ67dll_damUojC0MdE49ss-J-U",
+            authDomain: "workspace-391fb.firebaseapp.com",
+            projectId: "workspace-391fb",
+            storageBucket: "workspace-391fb.firebasestorage.app",
+            messagingSenderId: "284667647775",
+            appId: "1:284667647775:web:2adb521d955fc870bd822a",
+            measurementId: "G-YQ3S4HRE7M",
+            databaseURL: "https://workspace-391fb-default-rtdb.firebaseio.com"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        
+        // Get session info
+        const session = JSON.parse(localStorage.getItem('session') || '{}');
+        const userRole = session.role || 'Guest';
+        document.getElementById('user-role').textContent = `Logged in as: ${userRole}`;
+        
+        // Set dashboard link based on role
+        const dashLink = document.getElementById('nav-dash');
+        if (userRole === 'Doyen') {
+            dashLink.href = 'doyen.html';
+        } else {
+            dashLink.href = 'chef.html';
+        }
+        
+        // Send message function
+        window.sendMessage = function() {
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+            
+            const messagesRef = ref(db, 'messages');
+            push(messagesRef, {
+                text: text,
+                sender: userRole,
+                timestamp: Date.now()
+            });
+            
+            input.value = '';
+        };
+        
+        // Enter key to send
+        document.getElementById('msgInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+        
+        // Listen for messages in real-time
+        const messagesRef = ref(db, 'messages');
+        onValue(messagesRef, (snapshot) => {
+            const container = document.getElementById('chat-window');
+            container.innerHTML = '';
+            
+            if (!snapshot.exists()) {
+                container.innerHTML = '<p class="text-slate-400 text-sm text-center py-8">No messages yet. Start the conversation!</p>';
+                return;
+            }
+            
+            const messages = [];
+            snapshot.forEach((child) => {
+                messages.push({ id: child.key, ...child.val() });
+            });
+            
+            // Sort by timestamp (oldest first for chat)
+            messages.sort((a, b) => a.timestamp - b.timestamp);
+            
+            messages.forEach((msg) => {
+                const isMe = msg.sender === userRole;
+                const time = new Date(msg.timestamp).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                
+                const div = document.createElement('div');
+                div.className = `message-bubble flex ${isMe ? 'justify-end' : 'justify-start'}`;
+                div.innerHTML = `
+                    <div class="max-w-[70%] ${isMe ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-200 text-slate-800'} p-4 rounded-2xl ${isMe ? 'rounded-br-md' : 'rounded-bl-md'} shadow-sm">
+                        ${!isMe ? `<p class="text-xs font-bold ${isMe ? 'text-indigo-200' : 'text-indigo-600'} mb-1">${msg.sender}</p>` : ''}
+                        <p class="text-sm">${msg.text}</p>
+                        <p class="text-xs ${isMe ? 'text-indigo-200' : 'text-slate-400'} mt-2 text-right">${time}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            // Scroll to bottom
+            container.scrollTop = container.scrollHeight;
+        });
+    </script>
+</body>
+</html>

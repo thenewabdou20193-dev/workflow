@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workspace Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Animated Banner */
+        .logo-banner {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            overflow: hidden;
+            position: relative;
+        }
+        .logo-scroll {
+            display: flex;
+            animation: scroll 20s linear infinite;
+            width: max-content;
+        }
+        .logo-scroll img {
+            height: 50px;
+            margin: 0 60px;
+            filter: brightness(0) invert(1);
+            opacity: 0.9;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        
+        /* Button Animations */
+        .btn-animated {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-animated::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .btn-animated:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        .btn-animated:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        }
+        .btn-animated:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        /* Input Focus Animation */
+        .input-animated {
+            transition: all 0.3s ease;
+        }
+        .input-animated:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+        
+        /* Card Entrance Animation */
+        .card-animated {
+            animation: cardEntrance 0.6s ease-out;
+        }
+        @keyframes cardEntrance {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col">
+    <!-- Animated Logo Banner -->
+    <div class="logo-banner py-3">
+        <div class="logo-scroll">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+            <img src="logo.png" alt="Université BADJI Mokhtar Annaba">
+        </div>
+    </div>
+    
+    <div class="flex-1 flex items-center justify-center p-4">
+        <div class="card-animated bg-white p-10 rounded-3xl shadow-sm border border-slate-100 w-full max-w-[400px]">
+            <div class="mb-8 text-center">
+                <div class="h-12 w-12 bg-indigo-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg shadow-indigo-200">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Workspace R9</h1>
+                <p class="text-slate-500 text-sm mt-1">Sign in to your Espace de Travail</p>
+            </div>
+            <div id="errorBox" class="hidden bg-red-50 text-red-600 text-sm p-3 rounded-xl mb-4 text-center font-medium border border-red-100">
+                Invalid credentials. Please try again.
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-slate-500 text-xs font-semibold mb-2 uppercase tracking-wide">Email</label>
+                    <input type="email" id="email" class="input-animated w-full border border-slate-200 bg-slate-50 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="name@univ.edu">
+                </div>
+                <div>
+                    <label class="block text-slate-500 text-xs font-semibold mb-2 uppercase tracking-wide">Password</label>
+                    <input type="password" id="pass" class="input-animated w-full border border-slate-200 bg-slate-50 p-3 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" placeholder="••••••••">
+                </div>
+                <button onclick="handleLogin()" class="btn-animated w-full bg-slate-900 text-white py-3 rounded-xl font-medium mt-2">
+                    Continue to Dashboard
+                </button>
+            </div>
+            <div class="mt-8 pt-6 border-t border-slate-100 text-xs text-slate-400 space-y-1.5 text-center">
+                <p class="font-medium text-slate-500 mb-2">Hackathon Demo Accounts (Pass: 123)</p>
+                <p>Admin: <span class="font-mono text-slate-600">doyen@univ.edu</span></p>
+                <p>Chef 1: <span class="font-mono text-slate-600">chef1@univ.edu</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const authMap = {
+            "doyen@univ.edu": { role: "Doyen", file: "doyen.html" },
+            "chef1@univ.edu": { role: "Chef Département 1", file: "chef.html" },
+            "chef2@univ.edu": { role: "Chef Département 2", file: "chef.html" }
+        };
+        function handleLogin() {
+            const e = document.getElementById('email').value;
+            const p = document.getElementById('pass').value;
+            if(authMap[e] && p === "123") {
+                localStorage.setItem('session', JSON.stringify(authMap[e]));
+                window.location.href = authMap[e].file;
+            } else {
+                document.getElementById('errorBox').classList.remove('hidden');
+                document.getElementById('errorBox').classList.add('animate-shake');
+            }
+        }
+        
+        // Enter key to login
+        document.getElementById('pass').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
+</body>
+</html>
